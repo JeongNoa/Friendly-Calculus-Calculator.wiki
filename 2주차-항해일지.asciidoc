@@ -15,12 +15,12 @@
 코드의 발전과정
 
 1. 맨 처음으로, 계산할 클래스를 만들었다. 이 클래스는 __init__으로 계산할 공식과 변수를 지정해주고, 적분할 식을 한 번 출력한다. solve() 함수는 실제로 계산을 하는 식인데, 이는 MVP를 작성한 이후 마지막에 첨가할 것이기에 비어있도록 내버려두었다. 현재 계산과정 알고리즘이 생략되어 있기에, "SOLUTION OF EQUATION --> PLEASE ADD DETAILS" 라는 말이 출력되도록 설정한다.
+
     class Calculus:  
         def __init__(self, equat, var):
             self.equat = equat
             self.var = var
             print('적분할 식은', self.equat, '입니다.')
-        
         def solve(self):
             print("SOLUTION OF EQUATION --> PLEASE ADD DETAILS")
 
@@ -28,32 +28,27 @@
 
 
     def act():
-    
         print("계산할 식을 알려주세요.")
         print("식을 어떤 형식으로 작성해야 될지 모르겠다면, HELP를 입력해주세요.")
         print("계산기를 끄고 싶다면, TER을 입력해주세요.")
         database1 = '1234567890+-*/^'
         problem = input("integrate ")
-    
         if problem == 'HELP' or problem == 'help':
             helplist()
             act()
         elif problem == 'TER' or problem == 'ter':
             return
-    
     print("친절한 적분계산기에 어서오세요!")
     act()
 
 3.그런 다음, 도움말을 출력하는 함수 helplist()를 제작하였다.
 
     def helplist():
-    
         print("더할 때: 1+2 꼴로 입력")
         print("뺄 때: 2-1 꼴로 입력")
         print("곱할 때: 2*1 꼴로 입력")
         print("나눌 때: 2/1 꼴로 입력")
         print("제곱할 때: x^2 꼴로 입력")
-    
         print("\n마지막에는 \' dx\'꼴로 입력. dx 전에 빈칸을 입력\n")
         print("\' dx\'가 나오기 전까지는 빈칸을 입력하지 말아주세요.")
 
@@ -66,7 +61,6 @@
                     print("입력이 잘못되었습니다. 다시 입력해주세요.\n")
                     temp = 0
                     break
-            
             if not temp:
                 act()
        
@@ -82,7 +76,6 @@
 6.적분식에 대한 계산이 모두 완료된 후, 다시 계산기를 이용할 것인지 동의여부를 확인하는 함수 redo()를 제작하였다.
 
     def redo():
-    
         gostop = input("다른 식을 입력하실 건가요? 맞다면 YES, 아니면 NO를 입력해주세요. ")
         if gostop == 'YES' or gostop == 'yes':
             return 1
@@ -93,7 +86,6 @@
             return redo()
 
 7.그 후, gostop이 1이면 act()를 실행하여 다시 계산하도록 하였다. 0이면 아무것도 실행되지 않으며 프로그램이 종료된다.
-
             gostop = redo()
             if gostop:
                 act()
