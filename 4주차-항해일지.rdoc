@@ -40,14 +40,16 @@
 
 3. 이후, 각 층을 구현하도록 하였다. 뒷판의 위치가 (0,0,0)이므로, 가장 꼭대기는 thick/2이다. 따라서, temp_height라는 변수를 만들고 맨 위에 존재하는 층부터 차례로 구현하였다. 하나를 구현할 때마다 temp_height에 그 두께를 더하여, 그 두께만큼 아래에 생성되도록 하였다.
 
-import random
+    temp_height = 0
+    for layer in range(len(data)):
+        a = box(pos = vector(0, thick/2 - temp_height - data[layer][1]/2, 5), size = vector(100, data[layer][1], 5))
+        temp_height += data[layer][1]
+
+4. 이때, 각 층의 색깔이 서로 같아 구별이 되지 않았다. 따라서, 랜덤 라이브러리를 불러와 색깔을 각 층마다 랜덤으로 주었다.
+
+    import random
+    
+    a = box(pos = vector(0, thick/2 - temp_height - data[layer][1]/2, 5), size = vector(100, data[layer][1], 5), \
+        color = vector(random.random(), random.random(), random.random()))
 
 
-temp_height = 0
-
-print(random_nums)
-
-
-for layer in range(len(data)):
-    a = box(pos = vector(0, thick/2 - temp_height - data[layer][1]/2, 5), size = vector(100, data[layer][1], 5), color = vector(random.random(), random.random(), random.random()))
-    temp_height += data[layer][1]
