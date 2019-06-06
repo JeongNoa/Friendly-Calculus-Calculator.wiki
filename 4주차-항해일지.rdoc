@@ -53,3 +53,85 @@
         color = vector(random.random(), random.random(), random.random()))
 
 
+이를 통해 MVP가 완성되었다. 이후, 다음과 같은 작업을 하였다.
+
+1. 각 층의 투명도를 높여, 빛이 지나갈 때 이를 볼 수 있도록 하였다. Opacity는 0.3으로 잡았다.
+
+        a = box(pos = vector(0, thick/2 - temp_height - data[layer][1]/2, 5), size = vector(100, data[layer][1], 5), \
+            opacity = 0.3, color = vector(random.random(), random.random(), random.random()))
+
+2. 초기 빛을 구현하도록 하였다. 매우 작은 구를 만들었으며, make_trail을 True로 주어 trail을 빛의 진행인 것처럼 보이게 하였다. 또한, 길이를 후일 입력해줄 것을 대비하여 length라는 변수를 만들고, 뒷판이 이를 size.x로 가지도록 하였다.
+
+    length = 100
+    
+    back = box(pos = vector(0,0,0), size = vector(length, thick, 5), color = vector(1,1,1))
+    
+    light = sphere(pos = vector((-1) * length/2, thick /2, 5), size = vector(1,1,1), color = vector(1,1,0), make_trail=True)
+
+3. 입사각을 입력하게 하였으며, 빛의 초기 속도를 10으로 잡았다. 또한, 이를 vector화하였다. 이를 하기 위해, math라이브러리를 불러왔다.
+
+    import math
+     
+    ang = int(input("빛의 첫 입사각은 몇 도인가요?")) * math.pi / 180
+    
+    c = 10
+    vel = vector(c * math.sin(ang), (-1) * c * math.cos(ang), 0)
+
+4. 층과 층의 경계면에서 일어날 굴절, 혹은 전반사에 대한 식을 세웠다. (입사 굴절률) * sin(입사각) / (굴절 굴절률)의 값이 1보다 크거나 같으면 전반사가 일어나기에, 이후 속도는 y값만 부호가 바뀐 채로 그대로이다. 반면, 전반사가 일어나지 않으면 각도와 속도를 스넬의 법칙에 따라 주도록 하였다.
+
+    def angle_ref(st_ang, st_vel, n1, n2):
+        if n1 * math.sin(st_ang) / n2 >= 1:   #전반사
+            fi_vel = vector(st_vel.x, st_vel.y * (-1), 0)
+            fi_ang = st_ang
+            return fi_vel, fi_ang
+        fi_ang = math.asin(n1 * math.sin(st_ang) / n2)
+        fi_vel_mag = n1 * st_vel.mag / n2
+        fi_vel = vector(fi_vel_mag * math.sin(fi_ang), (-1) * fi_vel_mag * math.cos(fi_ang), 0)
+    return fi_vel, fi_ang
+
+5. 모든 층들의 경계면의 위치를 border_pos라는 리스트 안에 넣었다. 이 경계면에 빛이 있을 시, 굴절 (혹은 전반사)을 하도록 하기 위해서는 경계면의 위치를 알 수 있는 방법이 필요하기 때문이다.
+
+    border_pos = []
+    border_temp = 0
+    for i in range(len(data)-1):
+        border_pos.append(thick/2 - border_temp - data[i][1])
+        border_temp += data[i][1]
+
+6. 빛의 구가 이동하는 것을 구현하도록 하였다. 1초에 200번씩 돌아가는 반복문을 만들어, 빛이 층의 상하 내로 존재하도록 하였다. 이때, 빛은 맨 위에서부터 시작하기에 1의 오차범위를 주었다. 매번 빛의 y좌표를 확인하여, border_pos 안에 있으면 angle_ref 함수를 실행시키게 하였다. 이때, 각도와 속도는 반복적인 실행 및 디버깅의 편의성의 이유로 ang2, vel2라는 새로운 변수를 지정해주어 이용하였다.
+
+    vel2 = vel
+    ang2 = ang
+    
+    dt = 1/200
+    while light.pos.y < thick/2 + 1 and light.pos.y > thick/2 * (-1) - 1:
+        rate(200)
+        light.pos += vel2 * dt
+        for i in border_pos:
+            if light.pos.y = i:
+                vel2, ang2 = angle_ref(ang2, vel2, data[border_pos.index(temp)][0], data[border_pos.index(temp)+1][0])
+                break
+7. 이때, 실제로는 빛의 y좌표가 경계의 위치와 정확하게 일치하지 않았다. 이를 보완하기 위해, 경계의 위치로부터 0.1 내로 들어오면 angle_ref를 실행하도록 하였으며, 이가 반복적으로 일어나지 않도록 float_value_adj라는 값을 새로 만들었다. 만약 빛이 경계 가까이 오면, temp라는 값이 통과하는 경계의 y좌표가 되며, angle_ref를 실행하도록 한다. 하지만, 이미 이 때문에 angle_ref가 실행되었다면 float_value_adj가 temp와 같아져, 실행될 수 없도록 하였다.
+
+    dt = 1/200
+    float_value_adj = None
+    while light.pos.y < thick/2 + 1 and light.pos.y > thick/2 * (-1) - 1:
+        rate(200)
+        light.pos += vel2 * dt
+        temp = 0
+        for i in border_pos:
+            if light.pos.y < i + 0.1 and light.pos.y > i - 0.1:
+                temp = i
+                break
+        if temp and float_value_adj != temp:
+            print(border_pos.index(temp))
+            vel2, ang2 = angle_ref(ang2, vel2, data[border_pos.index(temp)][0], data[border_pos.index(temp)+1][0])
+            float_value_adj = temp
+
+
+이를 통해, 우리의 연구를 완수하였다. 코드를 돌려본 결과, 빛이 잘 굴절하여 진행하는 것을 관찰하였다. 
+
+다음으로 할 일
+1. 빛의 속도를 조절할 수 있게끔 하는 것이 어떻겠냐는 의견을 받아들여, 프로그램 구현 시간을 사용자가 지정해주도록 하는 기능을 만들 것이다.
+2. 그 외에도, 층의 길이에 대한 데이터를 주는 것과 같은, 보다 친절한 프로그램으로 만들어야 한다.
+3. 디버깅을 해야 한다. 막 마무리를 지었기에, 다양한 방면에서 실험해보고 문제가 있으면 고쳐야 한다.
+4. 주석을 달아야 한다.
