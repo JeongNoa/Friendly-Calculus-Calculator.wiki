@@ -1,0 +1,73 @@
+연구소: 모두의 연구소
+
+연구소장 정노아
+
+연구원 곽재우
+
+주제
+
+굴절률이 다른 매질을 여러 층으로 쌓았을 때 빛의 경로를 보여주기
+
+오늘의 할 일
+
+1. 빛의 속도 조절 기능 만들기
+
+2. 프로그램 더 친절하게 만들기
+
+3. 디버깅하기
+
+4. 주석 달기
+
+코드의 발전과정
+
+1. Length는 입력받을 수 있게 하였다. 동시에, 생성되는 각 층도 length에 따른 변수가 되도록 바꾸었다.
+
+    length = int(input("각 층의 가로 길이는 얼마인가요?"))
+    
+    a = box(pos = vector(0, thick/2 - temp_height - data[layer][1]/2, 5), size = vector(length, data[layer][1], 5), \
+        opacity = 0.3, color = vector(random.random(), random.random(), random.random()))
+
+2. 굴절률이 같은 물질은 서로 같은 물질이라고 봐도 무방하다. 그런데, 이 물질들에게 다른 색깔을 주는 것은 보기 불편하다. 따라서, 굴절률이 1인 것은 흰색인 데이터를 기본으로 가지는 딕셔너리 color_layer를 생성하고, 입력받는 for문에서 color_layer에 없으면 입력받는 값의 색깔을 랜덤으로 생성해주었다.
+
+    color_layer = {1 : vector(1,1,1)}
+    
+    if data[-1][0] not in color_layer.keys():
+        color_layer[data[-1][0]] = vector(random.random(), random.random(), random.random())
+
+3. 코드를 몇 번 돌려본 결과, 빛이 층의 x값을 벗어나도 계속 진행됨을 확인하였다. 이를 개선하고자, 빛의 진행 while문의 조건을 추가하였다.
+
+    while light.pos.y < thick/2 + 1 and light.pos.y > thick/2 * (-1) - 1 and light.pos.x < length / 2 + 1 and \
+        light.pos.x > 0 - length / 2 - 1:
+
+4. 시간의 변수를 잘 활용하기 위해서는, 속도를 1로 두었을 때 걸리는 시간을 계산하여, (측정 시간) / (입력 시간)을 하면 된다. 따라서, 이를 측정하였다. time_check라는 변수는 현재 있는 층의 번호로, 음수가 되거나 data의 길이 이상이 될 수는 없게끔 하였다. 또한, 길이인 xpos가 length보다 길수는 없도록 하였다. 하지만, 이 방법으로 작성한 코드에서는 xpos가 length보다 살짝 작을 때 length보다 커지도록 더할 수가 있기에, 그것에 대한 것은 따로 처리를 하였다. 
+
+    time_check = 0
+    timer = 0
+    xpos = 0
+    ang2 = ang
+    direc = 1
+    while time_check >= 0 and time_check < len(data) and xpos <= length - math.tan(ang2) * data[time_check][1]:
+        timer += data[time_check][1] * data[time_check][0] / math.cos(ang2)
+        xpos += math.tan(ang2) * data[time_check][1]
+        if time_check == len(data) - 1:
+            break
+        _, ang2, direc = angle_ref(ang2, vector(0,0,0), data[time_check][0], data[time_check + direc][0])
+        time_check += (direc + 1) // 2
+        
+        if xpos > length - math.tan(ang2) * data[time_check][1]:
+            timer += (length - xpos) * data[time_check][0] / math.sin(ang2)
+            break
+
+전반사인지, 굴절인지를 확실히 알 수 있도록 할 수 있게 하기 위해, angle_ref()함수를 살짝 바꾸었다.
+
+    return fi_vel, fi_ang, -1
+
+이로써 얻은 timer를 이용하여 속도를 계산해내었다.
+
+    c = timer / speed
+    vel = vector(c * math.sin(ang), (-1) * c * math.cos(ang), 0)
+
+5. 그런데 이가 제대로 작동하는지 확인하던 중, 오류를 감지하였다. 만약 경계층이 x=0인 위치에 존재한다면 이 경계에 빛이 다가갈 때 temp가 0으로 바뀌는데, 애초에 temp는 0이므로 차이가 없고, angle_ref가 일어나지 않게 된다. 따라서, 초기화된 temp를 None이라 하였다.
+
+
+이로써 우리의 코드는 일단 완성이었다. 하지만, 클래스를 사용해야 함을 기억하고 이것들을 클래스로 바꾸려 하였다.
