@@ -14,3 +14,5 @@ https://drive.google.com/file/d/1sADmjs_x0Y5gqF97pQt0M7Oys46rcXmN/view
 
 3. 강화학습을 이용한 게임의 선,후수에 따른 공정성 판별
 https://github.com/adex1248/Evaluating-Game-Balance-using-Reinforced-Learning
+
+-by 평범한 편집자
